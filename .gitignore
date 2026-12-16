@@ -1,0 +1,23 @@
+node_modules/
+dist/
+www/lib/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/build/
+
+# packages and signing
+*.apk
+*.aab
+*.exe
+*.keystore
+*.jks
+keystore.properties
+
+# logs and local stuff
+*.log
+.env
+.vscode/
+.idea/

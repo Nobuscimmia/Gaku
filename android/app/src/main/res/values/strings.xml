@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gaku</string>
+    <string name="title_activity_main">Gaku</string>
+    <string name="package_name">com.artianova.gaku</string>
+    <string name="custom_url_scheme">com.artianova.gaku</string>
+</resources>

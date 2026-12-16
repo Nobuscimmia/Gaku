@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#121110">
+  <title>Gaku 額</title>
+  <link rel="icon" href="img/icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ============ GALLERIA ============ -->
+<div id="home">
+  <header class="topbar">
+    <div class="brand"><span class="kanji">額</span><span class="name">Gaku</span></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+      <input id="q" type="search" placeholder="Cerca titolo, artista, note…" autocomplete="off">
+    </div>
+    <button id="btnSync" class="btn ghost sync" title="Sincronizza PC e telefono">
+      <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 5.65 8.03l1.46 1.46A8 8 0 0 0 12 4Zm0 14a6 6 0 0 1-5.65-8.03L4.89 8.51A8 8 0 0 0 12 20v3l4-4-4-4v3Z"/></svg><span>Sincronizza</span>
+    </button>
+    <button id="btnAdd" class="btn primary add" title="Aggiungi opera">
+      <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg><span>Aggiungi</span>
+    </button>
+  </header>
+
+  <nav class="filters">
+    <div class="chips" id="chips">
+      <button class="chip on" data-tipo="">Tutte <b id="cAll">0</b></button>
+      <button class="chip" data-tipo="disegno">Disegni <b id="cDis">0</b></button>
+      <button class="chip" data-tipo="lito_firmata">Litografie firmate <b id="cLf">0</b></button>
+      <button class="chip" data-tipo="lito_limitata">Edizioni limitate <b id="cLl">0</b></button>
+    </div>
+    <div class="selects">
+      <select id="fArtist"><option value="">Tutti gli artisti</option></select>
+      <select id="fSort">
+        <option value="recenti">Più recenti</option>
+        <option value="artista">Artista A–Z</option>
+        <option value="titolo">Titolo A–Z</option>
+        <option value="anno">Anno</option>
+        <option value="valore">Valore</option>
+      </select>
+    </div>
+  </nav>
+
+  <main id="grid" class="grid"></main>
+
+  <div id="empty" class="empty" hidden>
+    <div class="kanji big">額</div>
+    <h2>La tua collezione è vuota</h2>
+    <p>Fotografa un disegno o una litografia: Gaku ritaglia il foglio e scarta lo sfondo.</p>
+    <button class="btn primary" id="btnAddEmpty">Aggiungi la prima opera</button>
+  </div>
+  <div id="noResults" class="empty small" hidden><p>Nessuna opera corrisponde ai filtri.</p></div>
+  <div id="dropHint" class="drop-hint" hidden><div>Rilascia la foto qui</div></div>
+</div>
+
+<!-- ============ SCELTA SORGENTE (Android) ============ -->
+<div id="sheet" class="sheet-wrap" hidden>
+  <div class="sheet">
+    <button class="sheet-btn" data-src="camera">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6l1.8 2H20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.2L9 3Zm3 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg>
+      Scatta una foto</button>
+    <button class="sheet-btn" data-src="gallery">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v9.6l4-4 4 4 3-3 5 5V6H4Zm11 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></svg>
+      Scegli dalla galleria</button>
+    <button class="sheet-btn cancel" data-src="">Annulla</button>
+  </div>
+</div>
+
+<!-- ============ EDITOR RITAGLIO ============ -->
+<section id="editor" class="screen dark" hidden>
+  <header class="bar">
+    <button class="btn ghost" id="edCancel">Annulla</button>
+    <div class="bar-title">Ritaglia</div>
+    <button class="btn primary" id="edDone">Fatto</button>
+  </header>
+  <div class="ed-msg" id="edMsg"></div>
+  <div class="ed-stage" id="edStage">
+    <canvas id="edCanvas"></canvas>
+    <svg id="edSvg"></svg>
+    <canvas id="edLoupe" class="loupe" width="150" height="150" hidden></canvas>
+  </div>
+  <footer class="bar tools">
+    <button class="tool" id="edRotate"><svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg>Ruota</button>
+    <button class="tool" id="edAuto"><svg viewBox="0 0 24 24"><path d="M7.5 5.6 10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7l2.5-1.4Zm12 9.8L17 14l1.4 2.5L17 19l2.5-1.4L22 19l-1.4-2.5L22 14l-2.5 1.4ZM22 2l-2.5 1.4L17 2l1.4 2.5L17 7l2.5-1.4L22 7l-1.4-2.5L22 2Zm-7.6 5.3a1 1 0 0 0-1.4 0L1.3 18.9a1 1 0 0 0 0 1.4l2.4 2.4a1 1 0 0 0 1.4 0L16.7 11a1 1 0 0 0 0-1.4l-2.3-2.3ZM13.3 12.3 11.7 10.7l2-2 1.6 1.6-2 2Z"/></svg>Automatico</button>
+    <button class="tool" id="edFull"><svg viewBox="0 0 24 24"><path d="M3 3h7v2H5v5H3V3Zm11 0h7v7h-2V5h-5V3ZM3 14h2v5h5v2H3v-7Zm16 0h2v7h-7v-2h5v-5Z"/></svg>Tutta la foto</button>
+  </footer>
+</section>
+
+<!-- ============ SCHEDA OPERA ============ -->
+<section id="form" class="screen" hidden>
+  <header class="bar">
+    <button class="btn ghost" id="fmCancel">Annulla</button>
+    <div class="bar-title" id="fmTitle">Nuova opera</div>
+    <button class="btn primary" id="fmSave">Salva</button>
+  </header>
+  <div class="fm-body">
+    <div class="fm-media">
+      <div class="fm-img"><img id="fmImg" alt=""></div>
+      <div class="fm-img-actions">
+        <button class="btn ghost sm" id="fmRecrop">Ritaglia di nuovo</button>
+        <button class="btn ghost sm" id="fmReplace">Sostituisci foto</button>
+      </div>
+    </div>
+
+    <form id="fm" class="fm-fields" autocomplete="off" onsubmit="return false">
+      <div class="seg" id="fmTipo">
+        <button type="button" data-v="disegno">Disegno</button>
+        <button type="button" data-v="lito_firmata">Litografia firmata</button>
+        <button type="button" data-v="lito_limitata">Edizione limitata</button>
+      </div>
+
+      <label class="f"><span>Titolo</span><input name="titolo" placeholder="Senza titolo"></label>
+      <div class="row">
+        <label class="f grow"><span>Artista</span><input name="artista" list="dlArtisti" placeholder="Nome dell'artista"></label>
+        <label class="f w-s"><span>Anno</span><input name="anno" inputmode="numeric" maxlength="9" placeholder="es. 1998"></label>
+      </div>
+
+      <div class="row" data-only="lito_limitata">
+        <label class="f"><span>Numero</span><input name="tiraturaNum" inputmode="numeric" placeholder="23"></label>
+        <div class="slash">/</div>
+        <label class="f"><span>Tiratura totale</span><input name="tiraturaTot" inputmode="numeric" placeholder="100"></label>
+      </div>
+
+      <div class="row">
+        <label class="f grow"><span>Tecnica</span><input name="tecnica" list="dlTecniche" placeholder="es. china su carta"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Larghezza (cm)</span><input name="larghezza" inputmode="decimal"></label>
+        <div class="slash">×</div>
+        <label class="f"><span>Altezza (cm)</span><input name="altezza" inputmode="decimal"></label>
+      </div>
+
+      <div class="checks">
+        <label class="sw"><input type="checkbox" name="firmata"><i></i>Firmata</label>
+        <label class="sw"><input type="checkbox" name="dedica"><i></i>Con dedica</label>
+        <label class="sw"><input type="checkbox" name="certificato"><i></i>Certificato di autenticità</label>
+      </div>
+
+      <label class="f" data-if="dedica"><span>Testo della dedica</span><input name="dedicaTesto" placeholder="es. To Nobu"></label>
+
+      <div class="cert" data-if="certificato">
+        <div class="cert-thumb" id="fmCertThumb"><span>Nessuna foto</span></div>
+        <div class="cert-actions">
+          <button type="button" class="btn ghost sm" id="fmCertAdd">Fotografa il certificato</button>
+          <button type="button" class="btn ghost sm danger" id="fmCertDel" hidden>Rimuovi</button>
+        </div>
+      </div>
+
+      <h3 class="sec">Provenienza e valore</h3>
+      <label class="f"><span>Provenienza</span><input name="provenienza" placeholder="es. fiera, sessione di firme, galleria…"></label>
+      <div class="row">
+        <label class="f"><span>Data acquisto</span><input name="dataAcquisto" type="date"></label>
+        <label class="f"><span>Prezzo pagato (€)</span><input name="prezzo" inputmode="decimal"></label>
+        <label class="f"><span>Valore stimato (€)</span><input name="valore" inputmode="decimal"></label>
+      </div>
+      <label class="f"><span>Note</span><textarea name="note" rows="4"></textarea></label>
+
+      <button type="button" class="btn danger wide" id="fmDelete" hidden>Elimina opera</button>
+    </form>
+  </div>
+  <datalist id="dlArtisti"></datalist>
+  <datalist id="dlTecniche">
+    <option value="Matita su carta"><option value="China su carta"><option value="Acquerello">
+    <option value="Pennarello"><option value="Tecnica mista"><option value="Acrilico">
+    <option value="Litografia"><option value="Serigrafia"><option value="Giclée">
+    <option value="Shikishi"><option value="Sketch su cartoncino">
+  </datalist>
+</section>
+
+<!-- ============ VISUALIZZATORE ============ -->
+<section id="viewer" class="screen black" hidden>
+  <div class="vw-stage" id="vwStage">
+    <img id="vwImg" alt="" draggable="false">
+  </div>
+  <header class="vw-top">
+    <button class="icon" id="vwClose" title="Chiudi"><svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+    <div class="vw-count" id="vwCount"></div>
+    <div class="vw-actions">
+      <button class="icon" id="vwInfo" title="Dettagli"><svg viewBox="0 0 24 24"><path d="M11 10h2v7h-2zm0-3h2v2h-2zm1-5a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/></svg></button>
+      <button class="icon" id="vwEdit" title="Modifica"><svg viewBox="0 0 24 24"><path d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8L4 17.2ZM19.7 7a1 1 0 0 0 0-1.4l-1.3-1.3a1 1 0 0 0-1.4 0l-1.6 1.6 2.8 2.8L19.7 7Z"/></svg></button>
+    </div>
+  </header>
+  <button class="vw-nav prev" id="vwPrev" title="Precedente"><svg viewBox="0 0 24 24"><path d="M15.4 6.4 14 5l-7 7 7 7 1.4-1.4L9.8 12z"/></svg></button>
+  <button class="vw-nav next" id="vwNext" title="Successiva"><svg viewBox="0 0 24 24"><path d="M8.6 6.4 10 5l7 7-7 7-1.4-1.4 5.6-5.6z"/></svg></button>
+  <aside class="vw-info" id="vwPanel"></aside>
+</section>
+
+<!-- ============ SINCRONIZZAZIONE ============ -->
+<div id="syncPc" class="dialog-wrap" hidden>
+  <div class="dialog sync-dlg">
+    <h3>Sincronizza con il telefono</h3>
+    <p class="sy-help">Sul telefono apri Gaku, tocca <b>Sincronizza</b> e inserisci:</p>
+    <div class="sy-grid">
+      <div><span>Indirizzo del PC</span><div id="syPcAddr" class="sy-big">…</div></div>
+      <div><span>PIN</span><div id="syPcPin" class="sy-big pin">… …</div></div>
+    </div>
+    <div id="syPcStats" class="sy-stats"></div>
+    <div id="syPcLog" class="sy-log"></div>
+    <p class="sy-note">PC e telefono devono essere sulla stessa rete Wi-Fi. Lascia aperta questa finestra finché il telefono non ha finito.</p>
+    <div class="dialog-actions"><button class="btn ghost" id="syPcClose">Chiudi</button></div>
+  </div>
+</div>
+
+<div id="syncPhone" class="dialog-wrap" hidden>
+  <div class="dialog sync-dlg">
+    <h3>Sincronizza con il PC</h3>
+    <p class="sy-help">Sul PC apri Gaku e premi <b>Sincronizza</b>: compariranno indirizzo e PIN.</p>
+    <label class="f"><span>Indirizzo del PC</span><input id="syAddr" inputmode="decimal" placeholder="es. 192.168.1.20" autocomplete="off"></label>
+    <label class="f"><span>PIN</span><input id="syPin" inputmode="numeric" maxlength="7" placeholder="6 cifre" autocomplete="off"></label>
+    <div class="sy-progress"><i id="syBar"></i></div>
+    <div id="syMsg" class="sy-msg"></div>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="syClose">Chiudi</button>
+      <button class="btn primary" id="syGo">Sincronizza</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VARIE ============ -->
+<div id="dialog" class="dialog-wrap" hidden>
+  <div class="dialog">
+    <p id="dlgText"></p>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="dlgNo">Annulla</button>
+      <button class="btn danger" id="dlgYes">Elimina</button>
+    </div>
+  </div>
+</div>
+<div id="busy" class="busy" hidden><div class="spinner"></div><div id="busyText">Attendere…</div></div>
+<div id="toast" class="toast"></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+
+<script src="lib/capacitor.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/util.js"></script>
+<script src="js/db.js"></script>
+<script src="js/capture.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/form.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

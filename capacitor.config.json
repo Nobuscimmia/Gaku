@@ -1,0 +1,8 @@
+{
+  "appId": "com.artianova.gaku",
+  "appName": "Gaku",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#121110"
+  }
+}

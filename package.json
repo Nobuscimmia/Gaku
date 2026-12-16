@@ -1,0 +1,56 @@
+{
+  "name": "gaku",
+  "productName": "Gaku",
+  "version": "1.1.0",
+  "description": "Gaku 額 — archivio personale di disegni e litografie, con sincronizzazione PC ⇄ telefono",
+  "author": "artianova",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "postinstall": "node scripts/copy-libs.js",
+    "start": "electron .",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "dist:win": "node scripts/build-win.js"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/camera": "^8.2.6",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "@electron/packager": "^20.3.0",
+    "@techstark/opencv-js": "4.12.0-release.1",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.artianova.gaku",
+    "productName": "Gaku",
+    "copyright": "artianova",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "package.json",
+      "!www/**/*.map"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "Gaku"
+    }
+  }
+}
